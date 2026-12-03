@@ -7,15 +7,15 @@ const todoroutes = require('./routes/todoroutes')
 app.use(bodyparser.json())
 app.use(express.static('public'))
 
-app.get('/' , (req , res) =>{
-    res.sendFile((__dirname , 'index.html'))
+app.get('/', (req, res) => {
+    res.sendFile((__dirname, 'index.html'))
 })
 
 
-app.use('/' , todoroutes)
+app.use('/', todoroutes)
 
 
 
-app.listen(port , () =>{
+app.listen(port, () => {
     console.log(`this server running ${port}...`)
 }) 
