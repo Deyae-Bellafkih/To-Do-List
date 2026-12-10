@@ -2,6 +2,7 @@
 const todoForm = document.getElementById("todoForm");
 const todoInput = document.getElementById("todoInput");
 const todoList = document.getElementById("todoList");
+const todoCategory = document.getElementById("todoCategory");
 
 async function fetchTodos() {
   try {
@@ -39,6 +40,7 @@ async function fetchTodos() {
 
 
       li.querySelector("input").value = todo.title;
+      li.querySelector(".category").textContent = todo.category || "Altro";
       todoList.appendChild(li);
     });
   } catch (error) {
@@ -47,21 +49,29 @@ async function fetchTodos() {
 }
 
 // Add new todo
-async function addTodo(title) {
-  try {
-    await fetch("/api/todos", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ title }),
-    });
 
-    fetchTodos();
+async function addTodo(title, category) {
+  try {
+      const response = await fetch("/api/todos", {
+          method: "POST",
+          headers: {
+              "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ title, category }),
+      });
+
+      if (!response.ok) {
+          throw new Error("Errore durante la creazione");
+      }
+
+      await fetchTodos();
+      return true;
   } catch (error) {
-    console.error("Error adding todo", error);
+      console.error(error);
+      return false;
   }
 }
+
 
 // Edit a todo
 
@@ -141,13 +151,18 @@ async function deleteTodo(id) {
   fetchTodos();
 }
 
+
 // Handle form submission
-todoForm.addEventListener("submit", function (event) {
+todoForm.addEventListener("submit", async function (event) {
   event.preventDefault();
 
   const title = todoInput.value;
-  addTodo(title);
-  todoInput.value = "";
+  const category = todoCategory.value;
+
+  if (await addTodo(title, category)) {
+      todoForm.reset();
+  }
 });
+
 
 fetchTodos();

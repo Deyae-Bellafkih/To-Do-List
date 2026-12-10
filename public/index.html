@@ -9,10 +9,25 @@
 <body>
     <div class="todo-container">
         <h1>To-Do List</h1>
-        <form id="todoForm">
-            <input type="text" id="todoInput" placeholder="Enter a new task" required>
-            <button type="submit">Add</button>
-        </form>
+        
+<form id="todoForm">
+    <input type="text" id="todoInput"
+           placeholder="Enter a new task" required>
+
+    <select id="todoCategory" required>
+        <option value="" disabled selected>
+            Seleziona categoria
+        </option>
+        <option value="Scuola">Scuola</option>
+        <option value="Lavoro">Lavoro</option>
+        <option value="Personale">Personale</option>
+        <option value="Sport">Sport</option>
+        <option value="Altro">Altro</option>
+    </select>
+
+    <button type="submit">Add</button>
+</form>
+
         <ul id="todoList" class="todo-list"></ul>
     </div>
     <script src="script.js"></script>

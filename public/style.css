@@ -26,3 +26,17 @@
     text-decoration: line-through;
     color: gray;
 }
+#todoCategory {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+.category {
+    background-color: #e3eafc;
+    color: #234a9f;
+    padding: 5px 10px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: bold;
+}
+

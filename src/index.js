@@ -12,21 +12,29 @@ app.get("/api/todos", async (c) => {
     return c.json(results);
 });
 
+
 // 2. CREATE: aggiunge un nuovo task
 app.post("/api/todos", async (c) => {
     const body = await c.req.json();
 
     if (!body.title) {
-        return c.json({ error: "Il titolo del task è obbligatorio" }, 400);
+        return c.json({
+            error: "Il titolo del task è obbligatorio"
+        }, 400);
     }
 
     await c.env.DB
-        .prepare("INSERT INTO todos (title, completed, created_at) VALUES (?, 0, CURRENT_TIMESTAMP)")
-        .bind(body.title)
+        .prepare(`
+            INSERT INTO todos
+            (title, completed, created_at, category)
+            VALUES (?, 0, CURRENT_TIMESTAMP, ?)
+        `)
+        .bind(body.title, body.category || "Altro")
         .run();
 
     return c.json({ message: "Task aggiunto" }, 201);
 });
+
 
 // 3. UPDATE: modifica un task esistente
 app.put("/api/todos/:id", async (c) => {
