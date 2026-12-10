@@ -4,6 +4,7 @@ const todoInput = document.getElementById("todoInput");
 const todoList = document.getElementById("todoList");
 const todoCategory = document.getElementById("todoCategory");
 
+
 async function fetchTodos() {
   try {
     const response = await fetch("/api/todos");
@@ -17,32 +18,47 @@ async function fetchTodos() {
 
     todos.forEach((todo) => {
       const li = document.createElement("li");
-      li.className = todo.completed ? "todo-item completed" : "todo-item";
+
+      li.className = todo.completed
+        ? "todo-item completed"
+        : "todo-item";
+
       li.dataset.id = todo.id;
       li.dataset.completed = todo.completed;
 
-
       li.innerHTML = `
-<input type="text" disabled>
-<input type="checkbox" ${todo.completed ? "checked" : ""}
-       onchange="toggleTodo(${todo.id}, this.checked)">
-<span>Creato il: ${todo.created_at
-          ? new Date(todo.created_at.replace(" ", "T") + "Z").toLocaleString("it-IT")
-          : "Data non disponibile"}</span>
+        <input type="text" disabled>
 
-<span>Ultima modifica: ${todo.updated_at
-          ? new Date(todo.updated_at.replace(" ", "T") + "Z").toLocaleString("it-IT")
-          : "Mai modificato"}</span>
+        <input type="checkbox"
+          ${todo.completed ? "checked" : ""}
+          onchange="toggleTodo(${todo.id}, this.checked)">
 
-<button onclick="editTodo(${todo.id})">Edit</button>
-<button onclick="deleteTodo(${todo.id})">Delete</button>
-`;
+        <span class="category"></span>
 
+        <span>Creato il: ${
+          todo.created_at
+            ? new Date(todo.created_at.replace(" ", "T") + "Z").toLocaleString("it-IT")
+            : "Data non disponibile"
+        }</span>
 
-      li.querySelector("input").value = todo.title;
-      li.querySelector(".category").textContent = todo.category || "Altro";
+        <span>Ultima modifica: ${
+          todo.updated_at
+            ? new Date(todo.updated_at.replace(" ", "T") + "Z").toLocaleString("it-IT")
+            : "Mai modificato"
+        }</span>
+
+        <button onclick="editTodo(${todo.id})">Edit</button>
+        <button onclick="deleteTodo(${todo.id})">Delete</button>
+      `;
+
+      li.querySelector('input[type="text"]').value = todo.title;
+
+      li.querySelector(".category").textContent =
+        todo.category || "Altro";
+
       todoList.appendChild(li);
     });
+
   } catch (error) {
     console.error("Error fetching todos", error);
   }
