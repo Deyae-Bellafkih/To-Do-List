@@ -34,7 +34,19 @@ app.put("/api/todos/:id", async (c) => {
     const body = await c.req.json();
 
     await c.env.DB
-        .prepare("UPDATE todos SET title = ?, completed = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(body.title, body.completed, id)
+        
+.prepare(`
+    UPDATE todos
+    SET updated_at = CASE
+        WHEN title != ? THEN CURRENT_TIMESTAMP
+        ELSE updated_at
+    END,
+    title = ?,
+    completed = ?
+    WHERE id = ?
+`)
+.bind(body.title, body.title, body.completed, id)
+
         .run();
 
     return c.json({ message: "Task aggiornato" });
