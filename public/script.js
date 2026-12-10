@@ -20,14 +20,22 @@ async function fetchTodos() {
       li.dataset.id = todo.id;
       li.dataset.completed = todo.completed;
 
+
       li.innerHTML = `
-    <input type="text" disabled>
-    <span>${todo.created_at
+<input type="text" disabled>
+<input type="checkbox" disabled>
+<span>Creato il: ${todo.created_at
           ? new Date(todo.created_at.replace(" ", "T") + "Z").toLocaleString("it-IT")
           : "Data non disponibile"}</span>
-    <button onclick="editTodo(${todo.id})">Edit</button>
-    <button onclick="deleteTodo(${todo.id})">Delete</button>
+
+<span>Ultima modifica: ${todo.updated_at
+          ? new Date(todo.updated_at.replace(" ", "T") + "Z").toLocaleString("it-IT")
+          : "Mai modificato"}</span>
+
+<button onclick="editTodo(${todo.id})">Edit</button>
+<button onclick="deleteTodo(${todo.id})">Delete</button>
 `;
+
 
       li.querySelector("input").value = todo.title;
       todoList.appendChild(li);
