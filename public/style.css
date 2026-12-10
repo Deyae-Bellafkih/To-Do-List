@@ -22,3 +22,7 @@
 .todo-item button {
     margin-left: 10px;
 } 
+.todo-item.completed input[type="text"] {
+    text-decoration: line-through;
+    color: gray;
+}

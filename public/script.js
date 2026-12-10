@@ -16,14 +16,15 @@ async function fetchTodos() {
 
     todos.forEach((todo) => {
       const li = document.createElement("li");
-      li.className = "todo-item";
+      li.className = todo.completed ? "todo-item completed" : "todo-item";
       li.dataset.id = todo.id;
       li.dataset.completed = todo.completed;
 
 
       li.innerHTML = `
 <input type="text" disabled>
-<input type="checkbox" disabled>
+<input type="checkbox" ${todo.completed ? "checked" : ""}
+       onchange="toggleTodo(${todo.id}, this.checked)">
 <span>Creato il: ${todo.created_at
           ? new Date(todo.created_at.replace(" ", "T") + "Z").toLocaleString("it-IT")
           : "Data non disponibile"}</span>
@@ -100,6 +101,34 @@ async function editTodo(id) {
       alert("Errore durante il salvataggio");
     }
   };
+}
+
+
+async function toggleTodo(id, checked) {
+  const li = document.querySelector(`[data-id='${id}']`);
+  const title = li.querySelector('input[type="text"]').value;
+
+  try {
+    const response = await fetch(`/api/todos/${id}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        title: title,
+        completed: checked ? 1 : 0,
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error("Errore durante l'aggiornamento");
+    }
+
+    await fetchTodos();
+  } catch (error) {
+    console.error(error);
+    await fetchTodos();
+  }
 }
 
 
