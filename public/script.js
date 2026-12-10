@@ -33,18 +33,24 @@ async function fetchTodos() {
           ${todo.completed ? "checked" : ""}
           onchange="toggleTodo(${todo.id}, this.checked)">
 
-        <span class="category"></span>
+        
+<select class="category" disabled>
+    <option value="Scuola">Scuola</option>
+    <option value="Lavoro">Lavoro</option>
+    <option value="Personale">Personale</option>
+    <option value="Sport">Sport</option>
+    <option value="Altro">Altro</option>
+</select>
 
-        <span>Creato il: ${
-          todo.created_at
-            ? new Date(todo.created_at.replace(" ", "T") + "Z").toLocaleString("it-IT")
-            : "Data non disponibile"
+
+        <span>Creato il: ${todo.created_at
+          ? new Date(todo.created_at.replace(" ", "T") + "Z").toLocaleString("it-IT")
+          : "Data non disponibile"
         }</span>
 
-        <span>Ultima modifica: ${
-          todo.updated_at
-            ? new Date(todo.updated_at.replace(" ", "T") + "Z").toLocaleString("it-IT")
-            : "Mai modificato"
+        <span>Ultima modifica: ${todo.updated_at
+          ? new Date(todo.updated_at.replace(" ", "T") + "Z").toLocaleString("it-IT")
+          : "Mai modificato"
         }</span>
 
         <button onclick="editTodo(${todo.id})">Edit</button>
@@ -53,8 +59,8 @@ async function fetchTodos() {
 
       li.querySelector('input[type="text"]').value = todo.title;
 
-      li.querySelector(".category").textContent =
-        todo.category || "Altro";
+      li.querySelector(".category").value =
+    todo.category || "Altro";
 
       todoList.appendChild(li);
     });
@@ -68,66 +74,71 @@ async function fetchTodos() {
 
 async function addTodo(title, category) {
   try {
-      const response = await fetch("/api/todos", {
-          method: "POST",
-          headers: {
-              "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ title, category }),
-      });
+    const response = await fetch("/api/todos", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ title, category }),
+    });
 
-      if (!response.ok) {
-          throw new Error("Errore durante la creazione");
-      }
+    if (!response.ok) {
+      throw new Error("Errore durante la creazione");
+    }
 
-      await fetchTodos();
-      return true;
+    await fetchTodos();
+    return true;
   } catch (error) {
-      console.error(error);
-      return false;
+    console.error(error);
+    return false;
   }
 }
 
 
 // Edit a todo
 
+
 async function editTodo(id) {
   const li = document.querySelector(`[data-id='${id}']`);
-  const input = li.querySelector("input");
+  const input = li.querySelector('input[type="text"]');
+  const category = li.querySelector(".category");
   const button = li.querySelector("button");
 
   input.disabled = false;
+  category.disabled = false;
   input.focus();
 
   button.textContent = "Save";
 
   button.onclick = async function () {
-    const updatedTask = input.value;
+      try {
+          const response = await fetch(`/api/todos/${id}`, {
+              method: "PUT",
+              headers: {
+                  "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                  title: input.value,
+                  category: category.value,
+                  completed: li.querySelector(
+                      'input[type="checkbox"]'
+                  ).checked ? 1 : 0,
+              }),
+          });
 
-    try {
-      const response = await fetch(`/api/todos/${id}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          title: updatedTask,
-          completed: Number(li.dataset.completed),
-        }),
-      });
+          if (!response.ok) {
+              throw new Error("Errore nel salvataggio");
+          }
 
-      if (!response.ok) {
-        throw new Error(await response.text());
+          await fetchTodos();
+
+      } catch (error) {
+          console.error(error);
+          alert("Errore durante il salvataggio");
       }
-
-      await fetchTodos();
-
-    } catch (error) {
-      console.error("Errore durante la modifica:", error);
-      alert("Errore durante il salvataggio");
-    }
   };
 }
+
 
 
 async function toggleTodo(id, checked) {
@@ -176,7 +187,7 @@ todoForm.addEventListener("submit", async function (event) {
   const category = todoCategory.value;
 
   if (await addTodo(title, category)) {
-      todoForm.reset();
+    todoForm.reset();
   }
 });
 

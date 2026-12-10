@@ -40,3 +40,15 @@
     font-weight: bold;
 }
 
+.category {
+    cursor: pointer;
+    border: 1px solid #ccc;
+    outline: none;
+}
+.category:disabled {
+    opacity: 1;
+    cursor: default;
+    appearance: none;
+}
+
+

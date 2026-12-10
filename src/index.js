@@ -36,29 +36,43 @@ app.post("/api/todos", async (c) => {
 });
 
 
-// 3. UPDATE: modifica un task esistente
+
+// 3. UPDATE
 app.put("/api/todos/:id", async (c) => {
-    const id = c.req.param("id");
+    const id = Number(c.req.param("id"));
     const body = await c.req.json();
 
-    await c.env.DB
-        
-.prepare(`
-    UPDATE todos
-    SET updated_at = CASE
-        WHEN title != ? THEN CURRENT_TIMESTAMP
-        ELSE updated_at
-    END,
-    title = ?,
-    completed = ?
-    WHERE id = ?
-`)
-.bind(body.title, body.title, body.completed, id)
-
+    const result = await c.env.DB
+        .prepare(`
+            UPDATE todos
+            SET updated_at = CASE
+                WHEN title != ?
+                OR category != COALESCE(?, category)
+                THEN CURRENT_TIMESTAMP
+                ELSE updated_at
+            END,
+            title = ?,
+            completed = ?,
+            category = COALESCE(?, category)
+            WHERE id = ?
+        `)
+        .bind(
+            body.title,
+            body.category ?? null,
+            body.title,
+            body.completed,
+            body.category ?? null,
+            id
+        )
         .run();
+
+    if (result.meta.changes === 0) {
+        return c.json({ error: "Task non trovato" }, 404);
+    }
 
     return c.json({ message: "Task aggiornato" });
 });
+
 
 // 4. DELETE: elimina un task
 app.delete("/api/todos/:id", async (c) => {
