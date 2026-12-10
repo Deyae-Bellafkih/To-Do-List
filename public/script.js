@@ -63,32 +63,45 @@ async function addTodo(title) {
 }
 
 // Edit a todo
+
 async function editTodo(id) {
   const li = document.querySelector(`[data-id='${id}']`);
   const input = li.querySelector("input");
+  const button = li.querySelector("button");
 
   input.disabled = false;
   input.focus();
 
-  li.querySelector("button").textContent = "Save";
+  button.textContent = "Save";
 
-  li.querySelector("button").onclick = async function () {
+  button.onclick = async function () {
     const updatedTask = input.value;
 
-    await fetch(`/api/todos/${id}`, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        title: updatedTask,
-        completed: Number(li.dataset.completed),
-      }),
-    });
+    try {
+      const response = await fetch(`/api/todos/${id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          title: updatedTask,
+          completed: Number(li.dataset.completed),
+        }),
+      });
 
-    fetchTodos();
+      if (!response.ok) {
+        throw new Error(await response.text());
+      }
+
+      await fetchTodos();
+
+    } catch (error) {
+      console.error("Errore durante la modifica:", error);
+      alert("Errore durante il salvataggio");
+    }
   };
 }
+
 
 // Delete a todo
 async function deleteTodo(id) {
