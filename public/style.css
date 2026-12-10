@@ -86,17 +86,17 @@
     margin: 0;
 }
 #todoList {
-    width: 1150px;
-    max-width: 100%;
+    width: 95%;
+    max-width: 1400px;
     margin: 20px auto;
     padding: 0;
     list-style: none;
-    overflow-x: auto;
 }
 .todo-item {
     display: grid;
     grid-template-columns:
-        25px 400px 120px 150px 150px 80px 80px;
+        25px minmax(0, 3fr) minmax(0, 1fr)
+        minmax(0, 1.2fr) minmax(0, 1.2fr) 80px 80px;
     align-items: center;
     gap: 10px;
     margin-bottom: 12px;
@@ -161,7 +161,16 @@
     grid-column: 7;
     grid-row: 1;
 }
-
+.todo-item input[type="text"],
+.todo-item .category,
+.todo-item span {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+.todo-item span {
+    overflow-wrap: anywhere;
+}
 
 
 
