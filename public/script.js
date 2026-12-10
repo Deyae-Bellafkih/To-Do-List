@@ -3,7 +3,7 @@ const todoForm = document.getElementById("todoForm");
 const todoInput = document.getElementById("todoInput");
 const todoList = document.getElementById("todoList");
 const todoCategory = document.getElementById("todoCategory");
-
+const categoryFilter = document.getElementById("categoryFilter");
 
 async function fetchTodos() {
   try {
@@ -13,10 +13,19 @@ async function fetchTodos() {
       throw new Error("Failed to fetch todos");
     }
 
-    const todos = await response.json();
-    todoList.innerHTML = "";
+    
+const todos = await response.json();
+todoList.innerHTML = "";
 
-    todos.forEach((todo) => {
+const selectedCategory = categoryFilter.value;
+
+const filteredTodos = todos.filter((todo) => {
+    return selectedCategory === "all" ||
+           (todo.category || "Altro") === selectedCategory;
+});
+
+filteredTodos.forEach((todo) => {
+
       const li = document.createElement("li");
 
       li.className = todo.completed
@@ -193,3 +202,4 @@ todoForm.addEventListener("submit", async function (event) {
 
 
 fetchTodos();
+categoryFilter.addEventListener("change", fetchTodos);

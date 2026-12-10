@@ -50,5 +50,23 @@
     cursor: default;
     appearance: none;
 }
+.filter-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 20px 0;
+}
+.filter-container label {
+    font-weight: bold;
+}
+#categoryFilter {
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background-color: white;
+    cursor: pointer;
+    font-size: 14px;
+}
 
 
